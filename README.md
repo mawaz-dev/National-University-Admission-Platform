@@ -183,3 +183,26 @@ This project is licensed under the MIT License.
 ## 👨‍💻 Author
 
 **Saad Khan Tareen** – [@saadkhantareen](https://github.com/saadkhantareen)
+
+## PHP admission deadline API extension
+
+The [deadline sandbox](extensions/deadline-api) is a local, standalone PHP server and HTML/CSS/JavaScript client. It provides a deterministic JSON endpoint for searching and filtering fictional institutions/programs by date and status. It validates date inputs, returns ordered results and computes days remaining using UTC calendar dates. It does not scrape, replace or connect to the archived Next.js application.
+
+Requires PHP 8.1+:
+
+```sh
+php extensions/deadline-api/tests/test.php
+php -S 127.0.0.1:8080 -t extensions/deadline-api/public
+```
+
+Open http://127.0.0.1:8080. Example API:
+`curl 'http://127.0.0.1:8080/api.php?as_of=2027-01-01&status=upcoming'`.
+All five fixture records use fictional names and deadlines; no actual eligibility, merit or admission advice is provided. The original ZIP remains unchanged.
+
+The workflow runs PHP tests, actual HTTP API checks and a Chromium browser walkthrough; download its `browser-screenshot` artifact from Actions. Reproduce after installing PHP with:
+
+```sh
+python -m pip install playwright==1.62.0
+python -m playwright install chromium
+python extensions/deadline-api/tests/browser_smoke.py
+```
