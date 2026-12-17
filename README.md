@@ -206,3 +206,5 @@ python -m pip install playwright==1.62.0
 python -m playwright install chromium
 python extensions/deadline-api/tests/browser_smoke.py
 ```
+
+![Actual PHP-backed admissions deadline sandbox with fictional filtered calendar records](extensions/deadline-api/screenshot.png)
