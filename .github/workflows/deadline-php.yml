@@ -1,0 +1,41 @@
+name: PHP deadline API tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if ! command -v php >/dev/null; then
+            sudo apt-get update && sudo apt-get install -y php-cli
+          fi
+          php --version
+          php -l extensions/deadline-api/deadlines.php
+          php -l extensions/deadline-api/public/api.php
+          php extensions/deadline-api/tests/test.php
+      - run: |
+          php -S 127.0.0.1:8080 -t extensions/deadline-api/public > /tmp/deadlines.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS 'http://127.0.0.1:8080/api.php?as_of=2027-01-01&status=upcoming' > /tmp/deadlines.json
+          python -c 'import json; d=json.load(open("/tmp/deadlines.json")); assert d["demo_only"] and d["count"]==3'
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8080/api.php?as_of=2027-02-29')" = 400
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST 'http://127.0.0.1:8080/api.php')" = 405
+          curl -fsS 'http://127.0.0.1:8080/' | grep -q 'Admission deadline explorer'
+      - run: node --check extensions/deadline-api/public/app.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python extensions/deadline-api/tests/browser_smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-screenshot
+          path: artifacts/browser.png
+          if-no-files-found: error
